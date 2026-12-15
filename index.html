@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SWIFT RACE V2</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #111; font-family: sans-serif; }
+        canvas { display: block; }
+        #ui { position: absolute; top: 10px; left: 10px; color: #0F0; font-weight: bold; font-size: 20px; text-shadow: 0 0 5px #0F0; }
+        #controls { position: absolute; bottom: 0; width: 100%; height: 100%; pointer-events: none; }
+        .btn { position: absolute; width: 40%; height: 25%; background: rgba(255, 0, 0, 0.3); pointer-events: all; border: 2px solid #F00; }
+        #btnLeft { left: 0; }
+        #btnRight { right: 0; }
+        .btn:active { background: rgba(255, 0, 0, 0.6); }
+    </style>
+</head>
+<body>
+    <div id="ui">SCORE: <span id="score">0</span></div>
+    <div id="controls"><div class="btn" id="btnLeft"></div><div class="btn" id="btnRight"></div></div>
+    <canvas id="c"></canvas>
+<script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    c.width = 300; c.height = 400;
+    const scoreEl = document.getElementById('score');
+    
+    let speed = 4;
+    let score = 0;
+    let playerX = 140;
+    
+    // Simple keyboard touch logic
+    const btnLeft = document.getElementById('btnLeft');
+    const btnRight = document.getElementById('btnRight');
+    let moveLeft = false;
+    let moveRight = false;
+
+    btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); moveLeft = true; });
+    btnLeft.addEventListener('touchend', () => moveLeft = false);
+    btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); moveRight = true; });
+    btnRight.addEventListener('touchend', () => moveRight = false);
+
+    // For mouse click test (Desktop)
+    btnLeft.addEventListener('mousedown', () => moveLeft = true);
+    btnLeft.addEventListener('mouseup', () => moveLeft = false);
+    btnRight.addEventListener('mousedown', () => moveRight = true);
+    btnRight.addEventListener('mouseup', () => moveRight = false);
+
+    let enemies = [];
+
+    function loop() {
+        ctx.fillStyle = "#111"; ctx.fillRect(0,0,300,400);
+
+        // Player
+        if(moveLeft) playerX -= speed * 2;
+        if(moveRight) playerX += speed * 2;
+        playerX = Math.max(10, Math.min(260, playerX));
+        
+        ctx.fillStyle = '#0F0';
+        ctx.fillRect(playerX, 350, 30, 10); // Car
+
+        // Enemy
+        if(Math.random() < 0.05) enemies.push({x: Math.random()*220+40, y: -40});
+        
+        ctx.fillStyle = '#F00';
+        for(let E of enemies) {
+            E.y += speed;
+            ctx.fillRect(E.x, E.y, 30, 10);
+            // Collision
+            if(playerX < E.x+30 && playerX+30 > E.x && 350 < E.y+10) {
+                alert("GAME OVER! Score: " + score);
+                location.reload();
+            }
+            if(E.y > 400) { enemies.splice(enemies.indexOf(E), 1); score += 10; scoreEl.innerText = score; }
+        }
+        score++;
+        requestAnimationFrame(loop);
+    }
+    loop();
+</script>
+</body>
+</html>
